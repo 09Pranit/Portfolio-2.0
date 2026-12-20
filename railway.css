@@ -1,0 +1,577 @@
+/* The boarding ticket is a live miniature of the scene further down the page. */
+.pitch {
+  width: clamp(192px, 18.7vw, 360px);
+  margin-top: 1.05em;
+  color: #4d4e55;
+  font-size: clamp(16px, 1.21vw, 23px);
+  line-height: 1.42;
+  letter-spacing: -0.022em;
+}
+.hero-note {
+  width: min(20.3%, 370px);
+  text-align: center;
+  top: 63%;
+}
+.express-ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14%;
+  grid-template-rows: auto auto;
+  border: 1px solid #16214226;
+  background: #fffefa;
+  border-radius: 11px;
+  rotate: 5deg;
+  box-shadow:
+    0 2px 3px #2426320d,
+    0 8px 14px #2426320c,
+    0 19px 34px -14px #18234e30;
+  text-align: left;
+  transition:
+    rotate 0.42s,
+    translate 0.42s,
+    box-shadow 0.42s;
+  container-type: inline-size;
+}
+.express-ticket::after,
+.express-ticket::before {
+  content: "";
+  position: absolute;
+  right: 14%;
+  translate: 55% -50%;
+  width: 13px;
+  height: 13px;
+  background: var(--paper);
+  border-radius: 50%;
+  border: 1px solid #16214226;
+  clip-path: inset(45% 0 0 0);
+  z-index: 2;
+}
+.express-ticket::before {
+  top: 0;
+}
+.express-ticket::after {
+  bottom: 0;
+  translate: 55% 50%;
+  rotate: 180deg;
+}
+.express-ticket:hover,
+.express-ticket:focus-visible {
+  rotate: -3deg;
+  translate: 0 -5px;
+  box-shadow:
+    0 3px 6px #102b7712,
+    0 16px 22px #102b7716,
+    0 26px 35px -14px #102b772e;
+}
+.ticket-picture {
+  padding: 3.8% 3.8% 0;
+  min-width: 0;
+}
+#mini-train {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 472/232;
+  border-radius: 5px;
+  image-rendering: pixelated;
+  background: #a4dbf8;
+}
+.ticket-stub {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1/-1;
+  border-inline-start: 1.5px dashed #b0b2be;
+  display: flex;
+  flex-direction: column;
+  gap: 8%;
+  align-items: center;
+  justify-content: center;
+  padding-block: 8px;
+  font:
+    600 11px Mono,
+    monospace;
+}
+.ticket-stub i {
+  height: 50%;
+  width: 54%;
+  background: repeating-linear-gradient(
+    0deg,
+    var(--ink) 0 1px,
+    transparent 1px 3px,
+    var(--ink) 3px 5px,
+    transparent 5px 7px,
+    var(--ink) 7px 10px,
+    transparent 10px 11px
+  );
+}
+.ticket-stub span {
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  letter-spacing: 0.06em;
+}
+.ticket-print {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6% 6.6% 7%;
+  line-height: 1.12;
+}
+.ticket-code {
+  font:
+    550 clamp(9px, 4.25cqw, 14px)/1.2 Mono,
+    monospace;
+  color: #464953;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ticket-action {
+  font-size: clamp(14px, 8.85cqw, 31px);
+  letter-spacing: -0.06em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 680;
+}
+.ticket-action .icon {
+  color: var(--blue);
+  stroke-width: 2.45;
+  transition: transform 0.25s;
+}
+.express-ticket:hover .icon {
+  transform: translateX(2px);
+}
+.hero-note .jump-index {
+  margin-top: clamp(22px, 2vw, 38px);
+  font-size: clamp(14px, 1.03vw, 20px);
+  border-width: 1px;
+  gap: 9px;
+}
+#work {
+  background: #f1f1ed;
+  padding-block: clamp(56px, 5vw, 95px) clamp(68px, 7vw, 130px);
+}
+#work .section-top {
+  margin-bottom: clamp(30px, 2.45vw, 50px);
+}
+#work h2 {
+  font-size: clamp(50px, 5.35vw, 108px);
+}
+#work .view-switch button[aria-pressed="true"] {
+  background: var(--blue);
+}
+#work[data-layout="train"] .caption {
+  margin-top: clamp(17px, 1.5vw, 36px);
+}
+.panorama {
+  position: relative;
+  isolation: isolate;
+}
+#rail-window {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(27vw, min(32vw, 46svh), 710px);
+  touch-action: pan-y pinch-zoom;
+  overflow: hidden;
+  cursor: grab;
+  background: #addef7;
+}
+#rail-window:focus-visible {
+  outline-offset: -5px;
+}
+#rail-window:active {
+  cursor: grabbing;
+}
+#rail-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.ride-tools {
+  position: absolute;
+  top: 20px;
+  right: var(--gutter);
+  display: flex;
+  gap: 9px;
+}
+.tour,
+.ride-tools button {
+  width: 41px;
+  height: 41px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fffefaeb;
+  box-shadow: 0 2px 8px #15225b20;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.tour {
+  position: absolute;
+  left: var(--gutter);
+  top: 20px;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  padding-inline: 15px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+}
+.tour .icon {
+  width: 14px;
+}
+.tour.running::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--blue);
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+}
+.tour.running .start,
+.tour:not(.running) .stop {
+  display: none;
+}
+.tour:hover,
+.ride-tools button:hover {
+  background: var(--ink);
+  color: white;
+}
+.ride-tools .on .muted,
+.ride-tools button:not(.on) .playing {
+  display: none;
+}
+.route {
+  display: grid;
+  grid-template-columns: 1fr minmax(305px, 40%) 1fr;
+  align-items: center;
+  gap: 16px;
+  padding-block: 15px;
+  border-bottom: 1px solid #c9cac7;
+}
+#ride-help,
+.postcard {
+  font-size: clamp(13px, 1vw, 19px);
+  letter-spacing: -0.025em;
+}
+#ride-help {
+  color: var(--muted);
+}
+.stops {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+}
+.stops::before {
+  content: "";
+  position: absolute;
+  inset: 50% 20px auto;
+  height: 2px;
+  background: #c3c9d0;
+  translate: 0 -1px;
+  z-index: -1;
+}
+.stops button {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.stops span {
+  color: #343b51;
+  font:
+    550 12px/1 Mono,
+    monospace;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f1f1ed;
+  width: 29px;
+  height: 29px;
+  border: 1px solid #a9acb4;
+  transition:
+    background 0.22s,
+    color 0.22s,
+    scale 0.22s;
+}
+.stops button:hover span {
+  border-color: var(--blue);
+  color: var(--blue);
+  scale: 1.12;
+}
+.stops button[aria-current] span {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+  scale: 1.15;
+}
+.postcard {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 570;
+  min-height: 40px;
+}
+.postcard:hover,
+.postcard:focus-visible,
+.share-case:hover {
+  color: var(--blue);
+}
+.share-case {
+  margin-inline: auto 14px;
+  font:
+    550 14px/1.3 Geist,
+    Arial,
+    sans-serif;
+  padding: 10px 6px;
+  flex: none;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (min-width: 1081px) and (min-aspect-ratio: 8/5) {
+  #work {
+    padding-top: clamp(32px, 5.5svh, 62px);
+    scroll-margin-top: calc(70px - var(--header));
+  }
+  #work .section-top {
+    margin-bottom: 22px;
+  }
+  .route {
+    padding-block: 9px;
+  }
+  #rail-window {
+    height: clamp(23vw, 44svh, 31vw);
+  }
+}
+@media (min-width: 761px) and (max-width: 1080px) {
+  .hero-note {
+    width: 21.7%;
+    top: 62.5%;
+  }
+  .pitch {
+    width: 21vw;
+    font-size: clamp(14px, 1.5vw, 16px);
+  }
+  .ticket-code {
+    font-size: 4.1cqw;
+  }
+  .ticket-stub {
+    font-size: 9px;
+  }
+  .ticket-action {
+    font-size: 8.6cqw;
+  }
+  #work .view-switch button {
+    padding: 9px 12px;
+    font-size: 14px;
+    gap: 5px;
+  }
+  #work h2 {
+    font-size: 5.5vw;
+  }
+  #rail-window {
+    height: 34vw;
+  }
+  .route {
+    padding-block: 9px;
+  }
+}
+@media (max-width: 760px) {
+  .hero-inner {
+    padding-top: calc(var(--header) + 12px);
+  }
+  .hero-role {
+    grid-column: 1/-1;
+    align-self: start;
+    margin-top: 22px;
+    pointer-events: none;
+  }
+  .socials {
+    align-self: start;
+    margin-top: 61px;
+  }
+  .pitch {
+    width: 100%;
+    max-width: 43ch;
+    font-size: 16px;
+    margin-top: 14px;
+  }
+  .hero-note {
+    width: 100%;
+    text-align: left;
+    top: auto;
+    margin-top: 20px;
+    grid-row: 4;
+  }
+  .express-ticket {
+    rotate: -1.6deg;
+    width: min(100%, 520px);
+    grid-template-columns: 45% 1fr 10%;
+    grid-template-rows: auto;
+    box-shadow:
+      0 1px 3px #1621420a,
+      0 9px 16px -9px #2426323d;
+  }
+  .express-ticket::before,
+  .express-ticket::after {
+    right: 10%;
+    width: 10px;
+    height: 10px;
+  }
+  .ticket-picture {
+    padding: 4.5%;
+    padding-right: 0;
+    align-self: center;
+  }
+  .ticket-print {
+    align-self: center;
+    gap: 7px;
+    padding: 5% 8%;
+  }
+  .ticket-code {
+    font-size: clamp(8px, 2.6cqw, 13px);
+  }
+  .ticket-action {
+    font-size: clamp(14px, 5.05cqw, 25px);
+  }
+  .ticket-stub {
+    grid-column: 3;
+    font-size: 9px;
+    padding: 0;
+  }
+  .ticket-stub i {
+    height: 70%;
+    width: 49%;
+  }
+  .ticket-stub span {
+    display: none;
+  }
+  .hero-note .jump-index {
+    margin-top: 22px;
+  }
+  .place {
+    grid-row: 5;
+    top: -24px;
+    justify-self: end;
+    margin: 0 0 12px;
+  }
+  #work {
+    padding-block: 46px 60px;
+  }
+  #work .section-top {
+    gap: 19px;
+    margin-bottom: 22px;
+  }
+  #work h2 {
+    font-size: clamp(41px, 10vw, 58px);
+  }
+  #work .view-switch {
+    max-width: 100%;
+    width: min(100%, 370px);
+  }
+  #work .view-switch button {
+    flex: 1;
+    justify-content: center;
+    min-height: 37px;
+    gap: 6px;
+    padding: 7px 4px;
+    font-size: 14px;
+  }
+  #rail-window {
+    height: clamp(198px, 62vw, 352px);
+  }
+  .ride-tools {
+    right: 3.5%;
+    top: 10px;
+    gap: 6px;
+  }
+  .tour {
+    left: 3.5%;
+    top: 10px;
+    height: 35px;
+    padding-inline: 12px 14px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .ride-tools button {
+    width: 35px;
+    height: 35px;
+    font-size: 14px;
+  }
+  .route {
+    grid-template-columns: 1fr auto;
+    gap: 1px 8px;
+    padding: 9px 0 4px;
+  }
+  .stops {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+  .stops button {
+    width: 14.28%;
+    max-width: 47px;
+  }
+  #ride-help,
+  .postcard {
+    font-size: clamp(11px, 3vw, 14px);
+  }
+  #work[data-layout="train"] .caption {
+    margin-top: 20px;
+  }
+  .share-case {
+    font-size: 13px;
+    margin-right: 5px;
+  }
+  .dialog-bar {
+    font-size: 11px;
+  }
+}
+@media (max-width: 382px) {
+  .place {
+    font-size: 10px;
+    gap: 5px;
+  }
+  .place .dash {
+    display: none;
+  }
+  .place .icon {
+    width: 14px;
+    height: 14px;
+  }
+  .hero-note .jump-index {
+    font-size: 13px;
+  }
+  .socials {
+    margin-top: 56px;
+  }
+  .postcard {
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .express-ticket:hover,
+  .express-ticket:focus-visible {
+    rotate: 0deg;
+    translate: none;
+  }
+}
