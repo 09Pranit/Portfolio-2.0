@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Gallery — Pranit Kumar</title>
+    <meta
+      name="description"
+      content="Walk through Pranit Kumar’s gallery of software, electronics, workshops and studio sessions at Guru Nanak Dev University, Amritsar."
+    />
+    <meta name="theme-color" content="#f8f7f3" />
+    <link rel="icon" href="assets/pk.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://portfolio-20-rho-six.vercel.app/gallery.html" />
+    <meta property="og:title" content="Pranit Kumar — The gallery" />
+    <meta
+      property="og:description"
+      content="Projects, workshops and studio sessions in three connected exhibition rooms."
+    />
+    <meta property="og:image" content="https://portfolio-20-rho-six.vercel.app/assets/preview.jpg" />
+    <link rel="preload" as="font" href="assets/geist.woff2" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" href="assets/controller.webp" />
+    <link rel="stylesheet" href="gallery.css" />
+    <script defer src="projects.js"></script>
+    <script defer src="feed.js"></script>
+    <script defer src="exhibits.js"></script>
+    <script defer src="room.js"></script>
+    <script defer src="gallery.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <symbol id="left" viewBox="0 0 24 24"><path d="M21 12H3m8 8-8-8 8-8" /></symbol>
+      <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h18m-8 8 8-8-8-8" /></symbol>
+      <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5" /></symbol>
+      <symbol id="rows" viewBox="0 0 24 24"><path d="M8 5h14M8 12h14M8 19h14M2 5h2M2 12h2M2 19h2" /></symbol>
+      <symbol id="cube" viewBox="0 0 24 24">
+        <path d="M2 6 12 1l10 5v12l-10 5-10-5zM2 6l10 5 10-5m-10 5v12" />
+      </symbol>
+      <symbol id="magnify" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7" />
+        <path d="M15 15l7 7M6 10h8m-4-4v8" />
+      </symbol>
+    </svg>
+    <header>
+      <a class="signature" href="./" aria-label="Pranit Kumar, portfolio home">PRANIT KUMAR<span>.</span></a>
+      <nav id="rooms" aria-label="Gallery rooms">
+        <a href="#projects">Projects</a><a href="#workshops">Workshops</a
+        ><a href="#sessions">Studio sessions</a>
+      </nav>
+      <div class="extras">
+        <button id="about">What we do</button
+        ><a class="exit" href="./" aria-label="Exit gallery and return to portfolio"
+          ><span>Portfolio</span><svg><use href="#cross" /></svg
+        ></a>
+      </div>
+    </header>
+    <main>
+      <h1 class="sr">Pranit Kumar’s gallery</h1>
+      <section id="walk" aria-label="Walk through the gallery" aria-roledescription="carousel">
+        <div id="stage">
+          <canvas id="architecture" aria-hidden="true"></canvas>
+          <div class="texture"></div>
+          <div id="world"></div>
+          <div class="haze"></div>
+        </div>
+        <div id="stepper">
+          <button class="circle" id="prev" aria-label="Previous exhibit">
+            <svg><use href="#left" /></svg>
+          </button>
+          <button id="current" aria-haspopup="dialog">
+            <span id="place" class="micro"></span><strong id="name"></strong>
+          </button>
+          <button class="circle" id="next" aria-label="Next exhibit">
+            <svg><use href="#right" /></svg>
+          </button>
+        </div>
+        <div class="sr" id="announcement" aria-live="polite" aria-atomic="true"></div>
+        <p class="hint">
+          <span class="wide">Scroll to walk</span><span class="small">Swipe to walk</span><i></i
+          ><span class="wide">Click an exhibit</span><span class="small">Tap an exhibit</span>
+        </p>
+      </section>
+      <section id="catalogue" aria-labelledby="room-title" hidden>
+        <div class="index-intro">
+          <div>
+            <p id="index-no" class="micro"></p>
+            <h2 id="room-title"></h2>
+          </div>
+          <p id="room-copy"></p>
+        </div>
+        <div id="index"></div>
+      </section>
+      <noscript
+        ><p>
+          Enable JavaScript for the interactive gallery, or explore the
+          <a href="./#archive">project index</a> and
+          <a href="https://luma.com/openai-collective-Gndu">GNDU events</a>.
+        </p></noscript
+      >
+    </main>
+    <footer>
+      <button id="mode">
+        <svg><use href="#rows" /></svg><span>List view</span>
+      </button>
+      <button id="through">
+        Next room <svg><use href="#right" /></svg>
+      </button>
+    </footer>
+    <dialog id="folio" aria-labelledby="folio-name">
+      <div class="spread">
+        <section class="media" aria-label="Images">
+          <button id="picture" aria-label="Enlarge image">
+            <img alt="" /><span
+              ><svg><use href="#magnify" /></svg
+            ></span>
+          </button>
+          <div id="thumbnails"></div>
+        </section>
+        <section class="copy">
+          <p id="folio-meta" class="micro"></p>
+          <h2 id="folio-name"></h2>
+          <p id="deck"></p>
+          <p id="notes"></p>
+          <p id="credit"></p>
+          <div id="links"></div>
+        </section>
+        <button id="close" class="circle" aria-label="Close exhibit">
+          <svg><use href="#cross" /></svg>
+        </button>
+      </div>
+    </dialog>
+    <dialog id="zoom" aria-label="Enlarged image">
+      <div id="pane"><img alt="" /></div>
+      <div class="zoom-tools">
+        <button id="out" aria-label="Zoom out">−</button><output id="scale"></output
+        ><button id="in" aria-label="Zoom in">+</button>
+      </div>
+      <button class="circle" id="fit" aria-label="Close enlarged image">
+        <svg><use href="#cross" /></svg>
+      </button>
+    </dialog>
+  </body>
+</html>

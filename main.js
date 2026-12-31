@@ -7,7 +7,7 @@
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const header = $(".header"),
     menu = $("#menu");
-  const sections = $$("nav a").map((link) => ({ link, section: $(link.getAttribute("href")) }));
+  const sections = $$('nav a[href^="#"]').map((link) => ({ link, section: $(link.getAttribute("href")) }));
 
   function toggleMenu(open) {
     menu.setAttribute("aria-expanded", String(open));

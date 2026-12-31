@@ -4,6 +4,14 @@
 
 A personal website with a photographic portrait that converts into a live dot pattern. Motion respects the system setting and can be paused. The four featured projects link to case studies. The project index searches the seven core projects and new work by name, description or technology.
 
+## [Visit the gallery](https://portfolio-20-rho-six.vercel.app/gallery.html)
+
+Walk through Projects, Workshops and Studio sessions using the wheel, a swipe or the arrow keys. Open a frame to see its notes, photos and links. Tap the photo to zoom, then drag to pan. Select **List view** for a flat index. Each open exhibit has its own URL.
+
+The circular exhibition takes its cue from [Frantz Lamothe’s gallery](https://frantz-lamothe.com/). The camera, projection, spotlights and reflections are implemented here in room.js, gallery.js and gallery.css. The events use Pranit’s campus photos and the original posters from the linked [GNDU event calendar](https://luma.com/openai-collective-Gndu). Studio session images are event art. The JARVIS and Snake prints are original illustrations. Local tools/prints.cjs creates the project prints.
+
+For a new workshop or studio session, add its photo files under assets/gallery and its entry in exhibits.js. Include these filenames in tools/package.py if you use the local packaging tool. Future Project Studio entries automatically get a typographic print and project links in the Projects room.
+
 ## Add a project
 
 1. Open **Project studio** in the footer. Paste a public GitHub repository URL or a live site link. Edit the suggested project name, optional second link, summary and technologies.
