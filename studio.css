@@ -31,7 +31,7 @@
 }
 .studio h1 {
   font-size: clamp(54px, 7.25vw, 107px);
-  letter-spacing: -0.08em;
+  letter-spacing: -0.058em;
   line-height: 1.18;
   margin: 0.14em 0 0.15em;
 }
@@ -107,8 +107,8 @@ aside {
   overflow-wrap: anywhere;
 }
 .field-icon {
-  height: clamp(94px, 12vw, 160px);
-  width: 100%;
+  width: min(100%, 310px);
+  aspect-ratio: 1.75;
   margin: 20px auto;
   position: relative;
 }
@@ -173,6 +173,10 @@ aside h3 {
   flex: none;
 }
 @media (max-width: 760px) {
+  .studio h1 {
+    font-size: min(15vw, 100px);
+    display: block;
+  }
   .studio {
     display: flex;
     gap: 32px;

@@ -26,7 +26,8 @@
   let x = 0,
     y = 0,
     toX = 0,
-    toY = 0;
+    toY = 0,
+    active = false;
   const aspect = 153 / 88;
   function size() {
     const w = print.getBoundingClientRect().width;
@@ -70,7 +71,7 @@
       c.drawImage(face, 0, 0, 1010, 1010);
       return;
     }
-    const scan = still ? 795 : ((time * 124 + 640) % 1270) - 100;
+    const scan = 790 + Math.sin(time * 0.93) * 142;
     const cursorX = 505 + x * 510,
       cursorY = 505 + y * 505;
     let previous;
@@ -78,19 +79,20 @@
       let u = points[k],
         v = points[k + 1],
         strength = points[k + 2];
-      const d = Math.hypot(u - cursorX, v - cursorY),
-        ripple = still ? 0 : Math.max(0, 1 - d / 220) ** 2;
-      const amp = Math.max(0, 1 - Math.abs(v - scan) / 65);
-      const color = amp > 0.4 || ripple > 0.38 ? "#ed471d" : "#141412";
+      const d = active && !still ? Math.hypot(u - cursorX, v - cursorY) : 200,
+        ripple = Math.max(0, 1 - d / 200) ** 2;
+      const band = scan + 50 * Math.sin(u * 0.008 + time * 1.3);
+      const amp = Math.max(0, 1 - Math.abs(v - band) / 60);
+      const color = amp > 0.85 || (amp > 0.25 && (u + v) % 15 === 0) ? "#ed471d" : "#141412";
       if (previous !== color) {
         c.fillStyle = color;
         previous = color;
       }
-      const rad = 0.48 + 2.36 * strength;
+      const rad = (0.48 + 2.25 * strength) * (1 - 0.32 * ripple);
       c.globalAlpha = points[k + 3];
       c.fillRect(
         u - rad + (still ? 0 : Math.sin(v * 0.15 + time * 3) * amp * 3),
-        v - rad + Math.sin(d * 0.052 - time * 4) * ripple * 19,
+        v - rad + Math.sin(d * 0.052 - time * 4) * ripple * 8,
         2 * rad,
         2 * rad,
       );
@@ -108,6 +110,7 @@
         back = canvas === rear;
       c.setTransform(w / 1530, 0, 0, h / 880, 0, 0);
       c.clearRect(0, 0, 1530, 880);
+      if (!back && (!face.naturalWidth || signal)) continue;
       const gradient = c.createLinearGradient(0, 0, 1530, 0);
       if (back) {
         gradient.addColorStop(0, "#dd3f1400");
@@ -146,15 +149,11 @@
         }
         c.stroke();
       }
-      if (!back) {
-        if (!face.naturalWidth || signal) {
-          c.clearRect(0, 0, 1530, 880);
-          continue;
-        }
+      if (!back || (signal && face.naturalWidth)) {
         const box = frame.getBoundingClientRect(),
           bounds = canvas.getBoundingClientRect();
         if (!bounds.width) continue;
-        c.globalCompositeOperation = "destination-in";
+        c.globalCompositeOperation = back ? "destination-out" : "destination-in";
         c.drawImage(
           face,
           ((box.x - bounds.x) * 1530) / bounds.width,
@@ -204,11 +203,13 @@
   prefers.addEventListener("change", () => setStill(prefers.matches));
   print.addEventListener("pointermove", (e) => {
     if (still) return;
+    active = true;
     const r = print.getBoundingClientRect();
     toX = (2 * (e.clientX - r.x)) / r.width - 1;
     toY = (2 * (e.clientY - r.y)) / r.height - 1;
   });
   print.addEventListener("pointerleave", () => {
+    active = false;
     toX = toY = 0;
   });
   print.addEventListener("click", setMode);

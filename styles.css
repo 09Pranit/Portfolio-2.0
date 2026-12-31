@@ -611,7 +611,7 @@ footer {
 footer h2 {
   font-size: min(16vw, 320px);
   text-align: center;
-  letter-spacing: -0.083em;
+  letter-spacing: -0.062em;
   margin: 0.26em 0 0.15em;
   font-weight: 660;
 }
@@ -925,7 +925,7 @@ nav a:hover,
 }
 h1 {
   font-size: clamp(106px, min(12.6vw, 20.8svh), 255px);
-  letter-spacing: -0.09em;
+  letter-spacing: -0.058em;
   font-weight: 610;
   line-height: 0.84;
   margin: 0.145em 0 0.235em -0.05em;
@@ -1224,8 +1224,20 @@ h1 i {
 .still .motion-control .play {
   display: block;
 }
-.still * {
-  animation-play-state: paused !important;
+:root.still {
+  scroll-behavior: auto;
+}
+.still *,
+.still *::before,
+.still *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.still .cover:hover {
+  cursor: pointer;
+}
+.still .cover .open-orb {
+  display: none;
 }
 @keyframes nudge {
   50% {
@@ -1292,7 +1304,7 @@ h1 i {
 }
 h2 {
   font-weight: 560;
-  letter-spacing: -0.075em;
+  letter-spacing: -0.058em;
   font-size: clamp(54px, 6.7vw, 138px);
   line-height: 1.02;
 }
@@ -1717,6 +1729,23 @@ h2 span,
 .wheels span {
   background: repeating-linear-gradient(90deg, #ff7840 0 11px, #ce4317 11px 15px);
 }
+@media (min-width: 1101px) and (max-aspect-ratio: 2/1) and (max-height: 800px) {
+  :root {
+    --header: 76px;
+  }
+  .intro {
+    padding-block: 22px 30px;
+  }
+  .hero-base {
+    height: 68px;
+  }
+  .hero-inner {
+    min-height: calc(100svh - var(--header) - 68px);
+  }
+  .hero-actions {
+    margin-top: 22px;
+  }
+}
 @media (min-width: 2000px) {
   .hero-inner {
     min-height: 1040px;
@@ -1984,13 +2013,13 @@ h2 span,
     font-size: 10.5px;
   }
   h1 {
-    font-size: 18vw;
+    font-size: 16.1vw;
     line-height: 1.06;
     margin: 0.11em 0 0.21em -0.04em;
     display: flex;
     align-items: baseline;
     gap: 0.19em;
-    letter-spacing: -0.08em;
+    letter-spacing: -0.058em;
   }
   h1 em {
     margin: 0;
@@ -2166,7 +2195,7 @@ h2 span,
   }
   footer h2 {
     font-size: 18vw;
-    letter-spacing: -0.072em;
+    letter-spacing: -0.058em;
   }
   .dialog-bar {
     font-size: 11px;
