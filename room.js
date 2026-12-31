@@ -3,15 +3,18 @@
 const Room = (() => {
   const radius = 12.7,
     eye = 1.54,
-    roof = 3.35,
+    roof = 3.11,
     distance = 5.25;
   function camera(width, height, progress, offset = 0) {
     const aspect = width / height,
-      phone = width <= 760 && aspect < 1.14;
-    const viewHeight = phone ? Math.max(5.85, 3.28 / aspect) : Math.max(5.54, 7.42 / aspect);
+      phone = width <= 760 && !(height <= 600 && aspect >= 1);
+    // Reserve clear plaster above the track for the navigation, including the two-line mobile header.
+    const viewHeight = phone
+      ? Math.max(6.08, 3.28 / aspect, 1.82 / Math.max(0.21, 0.46 - 102 / height))
+      : Math.max(5.54, 7.42 / aspect, height < 490 ? 5.96 : 0);
     const s = height / viewHeight;
     const spacing = phone ? Math.min(3.34, (width / s) * 0.93) : 3.34;
-    const y = phone ? height * 0.452 : height * 0.441;
+    const y = phone ? height * 0.46 : height * 0.446;
     const d = distance + Math.abs(Math.sin(Math.PI * progress)) * 0.48;
     const lens = distance * s;
     return {
@@ -48,14 +51,13 @@ const Room = (() => {
     return [h * ratio, h, 1.57];
   }
   function pose(c, p, mid, mirror = false) {
-    const d = c.d - p.z;
     return (
       "translate3d(" +
       (p.x * c.s).toFixed(3) +
       "px," +
       ((eye + (mirror ? mid : -mid)) * c.s).toFixed(3) +
       "px," +
-      ((distance - c.d + d) * c.s).toFixed(3) +
+      ((distance - p.z) * c.s).toFixed(3) +
       "px) rotateY(" +
       (-p.a).toFixed(6) +
       "rad)" +
@@ -218,12 +220,13 @@ const Room = (() => {
     edge(g, c, radius, roof, 0.026 * s, "#c3c2bd");
     edge(g, c, radius, roof - 0.012, 0.012 * s, "#fafaf5");
     // Track and downlights.
-    const track = radius - 0.86;
+    const inset = 0.51,
+      track = radius - inset;
     if (top > 0) {
       edge(g, c, track, roof, 0.027 * s, "#484844");
       edge(g, c, track, roof - 0.01, 0.008 * s, "#696963");
       for (const [i] of lights) {
-        const p = c.plane(i, 0.86);
+        const p = c.plane(i, inset);
         lamp(g, p.u, y + (eye - roof) * p.k, p.k, -p.a * 0.72);
       }
     }

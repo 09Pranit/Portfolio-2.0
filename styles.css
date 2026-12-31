@@ -166,6 +166,18 @@ nav,
 .compact .bar {
   height: 70px;
 }
+.mobile-gallery {
+  display: none;
+}
+@media (max-width: 760px) {
+  .mobile-gallery {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 560;
+  }
+}
 .brand {
   gap: 2px;
   align-items: end;

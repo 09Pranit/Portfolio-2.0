@@ -35,7 +35,9 @@
   const collection = () => rooms[room].items,
     after = () => rooms[(room + 1) % rooms.length],
     length = () => collection().length + 1;
-  const itemAt = (index) => collection()[mod(index, length())];
+  // Both directions start among the exhibits. After a full circuit the doorway comes into view.
+  const indexAt = (index) => (Math.abs(index) === length() - 1 ? length() - 1 : mod(index, length() - 1));
+  const itemAt = (index) => collection()[indexAt(index)];
   const posters = new Map();
   function art(p) {
     let paper = p.photos[0];
@@ -96,7 +98,7 @@
       if (e.detail && performance.now() < ignoreClick) return;
       if (door) changeRoom((room + 1) % rooms.length);
       else {
-        go(i, true);
+        go(Math.abs(i) >= length() ? indexAt(i) : i, true);
         openWork(item);
       }
     });
@@ -111,7 +113,7 @@
     current = -1;
   }
   function updateLabel() {
-    let idx = mod(Math.round(pos), length());
+    let idx = indexAt(Math.round(pos));
     if (idx === current) return;
     current = idx;
     const item = collection()[idx];
@@ -183,6 +185,10 @@
     else last = 0;
   }
   function go(index, instant = false) {
+    if (Math.abs(Math.round(index)) >= length()) {
+      changeRoom((room + 1) % rooms.length);
+      return;
+    }
     goal = Math.round(index);
     if (instant || reduced.matches) {
       pos = goal;
@@ -192,10 +198,6 @@
     if (!frame) frame = requestAnimationFrame(tick);
   }
   function step(d) {
-    if (!itemAt(goal) && d > 0) {
-      changeRoom((room + 1) % rooms.length);
-      return;
-    }
     go(goal + d);
   }
   function list() {
@@ -335,7 +337,10 @@
       stage.classList.add("dragging");
     }
     drag.dist = delta;
-    pos = drag.index + delta / Math.min(w * 0.73, h * 0.62);
+    pos = Math.min(
+      length() - 0.58,
+      Math.max(0.58 - length(), drag.index + delta / Math.min(w * 0.73, h * 0.62)),
+    );
     paint();
   });
   function endDrag(e) {
@@ -392,12 +397,24 @@
     }
     e.preventDefault();
   });
+  function setPhoto(target, src, alt) {
+    const container = target.parentElement;
+    container.classList.add("waiting");
+    container.classList.remove("failed");
+    target.onload = () => container.classList.remove("waiting", "failed");
+    target.onerror = () => {
+      container.classList.remove("waiting");
+      container.classList.add("failed");
+    };
+    target.alt = alt;
+    target.src = src;
+    if (target.complete && target.naturalWidth) target.onload();
+  }
   function selectPhoto(i) {
     shown = mod(i, selected.photos.length);
     const pic = selected.photos[shown];
     const target = $("#picture img");
-    target.alt = pic.alt;
-    target.src = pic.src || art(selected);
+    setPhoto(target, pic.src || art(selected), pic.alt);
     $$("#thumbnails button").forEach((b, k) => {
       if (k === shown) b.setAttribute("aria-current", "true");
       else b.removeAttribute("aria-current");
@@ -437,7 +454,7 @@
       });
     selectPhoto(0);
     if (!folio.open) folio.showModal();
-    folio.scrollTop = 0;
+    $(".spread").scrollTop = 0;
     $("#close").focus({ preventScroll: true });
   }
   $("#about").onclick = () => openWork(about);
@@ -469,8 +486,11 @@
   }
   $("#picture").onclick = () => {
     const pic = $("#picture img");
-    large.src = pic.src;
-    large.alt = pic.alt;
+    if (pic.parentElement.classList.contains("failed")) {
+      selectPhoto(shown);
+      return;
+    }
+    setPhoto(large, pic.src, pic.alt);
     zoom.showModal();
     setZoom(1, 0, 0);
     $("#fit").focus();

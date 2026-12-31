@@ -121,7 +121,7 @@ footer {
 header {
   height: var(--header);
   top: 0;
-  background: linear-gradient(#f9f8f5d4, transparent);
+  background: linear-gradient(#f9f8f5fa 10%, #f9f8f5e8 58%, transparent);
 }
 header :is(a, button, nav),
 footer button {
@@ -204,7 +204,7 @@ nav [aria-current]:after {
 }
 .texture {
   background: url(assets/grain.png) repeat;
-  opacity: 0.073;
+  opacity: 0.034;
   mix-blend-mode: multiply;
 }
 #world {
@@ -481,11 +481,15 @@ dialog::backdrop {
   backdrop-filter: blur(9px);
 }
 #folio {
+  overflow: hidden;
   width: min(91vw, 1410px);
   max-width: none;
   max-height: 92dvh;
 }
 .spread {
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(336px, 1fr);
   min-height: min(72dvh, 775px);
@@ -499,6 +503,42 @@ dialog::backdrop {
   padding: clamp(24px, 3.3vw, 70px);
   gap: 22px;
   align-items: center;
+}
+#picture.waiting,
+#picture.failed {
+  min-height: 144px;
+  min-width: 155px;
+}
+.waiting img,
+.failed img,
+.waiting span,
+.failed span {
+  visibility: hidden;
+}
+.waiting::after,
+.failed::after {
+  content: "Loading image…";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 0.65em 0.85em;
+  background: var(--paper);
+  font:
+    500 12px Mono,
+    monospace;
+  white-space: nowrap;
+  color: #353431;
+}
+#picture.failed::after {
+  content: "Retry image";
+}
+#pane.failed::after {
+  content: "Image unavailable";
+}
+#thumbnails img,
+.entry img {
+  background: #cccac0;
 }
 #picture {
   position: relative;
