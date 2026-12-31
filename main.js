@@ -6,8 +6,7 @@
   const num = (n) => String(n).padStart(2, "0");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const header = $(".header"),
-    menu = $("#menu"),
-    hero = $(".hero");
+    menu = $("#menu");
   const sections = $$("nav a").map((link) => ({ link, section: $(link.getAttribute("href")) }));
 
   function toggleMenu(open) {
@@ -44,191 +43,187 @@
   setInterval(clock, 15000);
   $("#year").textContent = new Date().getFullYear();
 
-  // Scroll uses the native browser model. Only the artwork follows the pointer.
-  const portrait = $(".portrait-move");
+  const dialog = $("#case"),
+    log = $("#log"),
+    query = $("#filter");
+  const wrap = (i) => (i + projects.length) % projects.length;
+  let inDialog = -1;
+  const disabledMotion = () => motion.matches || document.documentElement.classList.contains("still");
+  const ids = ["smriva", "lunargrid", "robot", "udyam"];
+  for (const [k, id] of ids.entries()) {
+    const index = projects.findIndex((p) => p.id === id),
+      p = projects[index];
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "card reveal " + id;
+    card.innerHTML = `<span class="cover">${artwork(p)}
+    <span class="work-no">[ ${num(k + 1)} ]</span><span class="open-orb" aria-hidden="true">View work</span></span>
+    <span class="card-label"><b>${p.title}</b>${icon("up-right")}</span>
+    <span class="card-sub">${p.summary}</span>`;
+    card.addEventListener("click", () => showCase(index));
+    const pane = card.querySelector(".cover");
+    pane.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" || disabledMotion()) return;
+      const b = pane.getBoundingClientRect();
+      const x = e.clientX - b.left - b.width / 2,
+        y = e.clientY - b.top - b.height / 2;
+      for (const [name, value] of Object.entries({ dx: x, dy: y, sx: x * -0.035, sy: y * -0.035 }))
+        pane.style.setProperty("--" + name, value + "px");
+    });
+    pane.addEventListener("pointerleave", () => {
+      pane.style.setProperty("--sx", "0px");
+      pane.style.setProperty("--sy", "0px");
+    });
+    $("#featured").append(card);
+  }
   let pending = false;
   function onScroll() {
     if (pending) return;
     pending = true;
     requestAnimationFrame(() => {
       pending = false;
-      const y = window.scrollY;
-      const atEnd = Math.ceil(y + innerHeight) >= document.documentElement.scrollHeight - 3;
-      const current = atEnd
+      const end = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
+      let current = end
         ? sections.at(-1)
-        : sections.filter(({ section }) => section.getBoundingClientRect().top < innerHeight * 0.36).at(-1);
-      header.classList.toggle("compact", y > 24);
-      sections.forEach((item) => {
-        if (current === item) item.link.setAttribute("aria-current", "location");
-        else item.link.removeAttribute("aria-current");
-      });
-      portrait.style.setProperty(
-        "--zoom",
-        motion.matches ? 1 : 1 + Math.min(0.07, Math.max(0, (y / innerHeight) * 0.095)),
-      );
+        : sections.filter((s) => s.section.getBoundingClientRect().top < innerHeight * 0.35).at(-1);
+      if (!end && $("#skills").getBoundingClientRect().top < innerHeight * 0.35)
+        current = sections.find((s) => s.section.id === "journey");
+      header.classList.toggle("compact", window.scrollY > 22);
+      for (const link of sections) {
+        if (current === link) link.link.setAttribute("aria-current", "location");
+        else link.link.removeAttribute("aria-current");
+      }
     });
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll);
   onScroll();
-  let tx = 0,
-    ty = 0,
-    x = 0,
-    y = 0,
-    frame;
-  function follow() {
-    x += (tx - x) * 0.11;
-    y += (ty - y) * 0.11;
-    portrait.style.setProperty("--dx", x.toFixed(2) + "px");
-    portrait.style.setProperty("--dy", y.toFixed(2) + "px");
-    portrait.style.setProperty("--twist", (x * 2.4).toFixed(1) + "deg");
-    frame = Math.abs(tx - x) + Math.abs(ty - y) > 0.1 ? requestAnimationFrame(follow) : null;
-  }
-  function aim(left = 0, top = 0) {
-    tx = left;
-    ty = top;
-    if (!frame) frame = requestAnimationFrame(follow);
-  }
-  hero.addEventListener("pointermove", (e) => {
-    if (!motion.matches && e.pointerType === "mouse" && innerWidth > 760) {
-      aim((e.clientX / innerWidth - 0.5) * 16, (e.clientY / innerHeight) * 4);
-    }
-  });
-  hero.addEventListener("pointerleave", () => aim());
-  motion.addEventListener("change", () => {
-    aim();
-    onScroll();
-  });
   if ("IntersectionObserver" in window && !motion.matches) {
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries)
-          if (entry.isIntersecting) {
-            entry.target.classList.remove("prep");
-            observer.unobserve(entry.target);
+        for (const e of entries)
+          if (e.isIntersecting) {
+            e.target.classList.remove("prep");
+            observer.unobserve(e.target);
           }
       },
-      { rootMargin: "0px 0px 6% 0px" },
+      { rootMargin: "0px 0px 10% 0px" },
     );
-    $$(".reveal").forEach((el) => {
+    for (const el of $$(".reveal"))
       if (el.getBoundingClientRect().top > innerHeight) {
         el.classList.add("prep");
         observer.observe(el);
         el.addEventListener("focusin", () => el.classList.remove("prep"), { once: true });
       }
-    });
   }
-
-  // Every layout uses this single set of case studies.
-  const stage = $("#stage"),
-    gallery = $("#gallery"),
-    index = $("#index"),
-    dialog = $("#case");
-  const length = projects.length;
-  const wrap = (n) => ((n % length) + length) % length;
-  let active = 0,
-    inDialog = 0,
-    drag = null,
-    suppressClick = false,
-    rail = null;
-  const slides = projects.map((p, i) => {
-    const button = document.createElement("button");
-    button.className = "slide " + p.id;
-    button.innerHTML = artwork(p);
-    button.addEventListener("click", () => {
-      if (!suppressClick) i === active ? showCase(i) : select(i);
-    });
-    stage.append(button);
-    const row = document.createElement("button");
-    row.className = "index-line";
-    row.innerHTML = `<span class="idx-num">${num(i + 1)}</span><span class="idx-title">${p.title}</span><span class="idx-summary">${p.summary}</span>${icon("up-right")}`;
-    row.addEventListener("click", () => showCase(i));
-    index.append(row);
-    return button;
-  });
-  function select(n) {
-    const keepFocus = stage.contains(document.activeElement);
-    active = wrap(n);
-    slides.forEach((button, i) => {
-      const raw = wrap(i - active);
-      const pos = raw > length / 2 ? raw - length : raw;
-      button.style.setProperty("--pos", pos);
-      button.toggleAttribute("data-active", pos === 0);
-      button.toggleAttribute("data-near", Math.abs(pos) === 1);
-      button.tabIndex = pos === 0 ? 0 : -1;
-      button.setAttribute("aria-hidden", String(Math.abs(pos) > 1));
-      button.setAttribute("aria-label", (pos === 0 ? "View " : "Show ") + projects[i].title);
-    });
-    if (keepFocus) slides[active].focus({ preventScroll: true });
-    $(".counter").textContent = num(active + 1) + " / " + num(length);
-    $(".current h3").textContent = projects[active].title;
-    $(".current p").textContent = projects[active].summary;
-    rail?.go(active);
+  const external = (label, url) => {
+    const a = document.createElement("a");
+    a.textContent = label;
+    a.insertAdjacentHTML("beforeend", icon("up-right"));
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    return a;
+  };
+  let posts = [],
+    selectedPost = null;
+  const allEntries = () => [...posts, ...projects];
+  function showLog() {
+    const entries = allEntries(),
+      words = query.value.toLowerCase().trim().split(/\s+/);
+    log.replaceChildren();
+    let shown = 0;
+    for (const [index, p] of entries.entries()) {
+      const text = [p.title, p.summary, p.tags, p.kind, ...(p.stack || [])].join(" ").toLowerCase();
+      if (!words.every((w) => text.includes(w))) continue;
+      const custom = p.id.startsWith("log-");
+      const item = document.createElement("article");
+      item.className = "entry";
+      const open = () => (custom ? showPost(p) : showCase(projects.indexOf(p)));
+      const row = document.createElement("button");
+      row.className = "row-main";
+      row.type = "button";
+      row.innerHTML = "<small></small><b></b><span></span>";
+      row.querySelector("small").textContent = num(index + 1);
+      row.querySelector("b").textContent = p.title;
+      row.querySelector("span").textContent = p.summary || p.tags || new URL(p.live || p.github).hostname;
+      row.addEventListener("click", open);
+      const links = document.createElement("div");
+      links.className = "row-links";
+      const sources = custom
+        ? [
+            ["Live", p.live],
+            ["GitHub", p.github],
+          ]
+        : p.links || [];
+      for (const [name, href] of sources) {
+        if (href)
+          links.append(
+            external(name.includes("GitHub") ? "GitHub" : name.includes("Play") ? "Play" : "Live", href),
+          );
+      }
+      const details = document.createElement("button");
+      details.type = "button";
+      details.setAttribute("aria-label", "View " + p.title);
+      details.innerHTML = icon("right");
+      details.addEventListener("click", open);
+      links.append(details);
+      item.append(row, links);
+      log.append(item);
+      shown++;
+    }
+    $(".count").textContent = "(" + num(entries.length) + ")";
+    $("#results").textContent = shown + " of " + entries.length + " projects";
+    $(".empty").hidden = !!shown;
   }
-  if (typeof setupRailway === "function" && typeof ExpressScene !== "undefined") {
-    rail = setupRailway({
-      projects,
-      motion,
-      select,
-      current: () => active,
-      open: () => showCase(active),
-    });
+  query.addEventListener("input", showLog);
+  $(".reset").addEventListener("click", () => {
+    query.value = "";
+    showLog();
+    query.focus();
+  });
+  function loadPosts(items) {
+    posts = items;
+    showLog();
+    $(".latest")?.remove();
+    if (posts.length) {
+      const latest = document.createElement("button");
+      latest.className = "latest";
+      latest.type = "button";
+      latest.innerHTML = "<small>Latest project</small><b></b>" + icon("up-right");
+      latest.querySelector("b").textContent = posts[0].title;
+      latest.addEventListener("click", () => showPost(posts[0]));
+      $("#featured").before(latest);
+    }
+    if (location.hash.startsWith("#project-log-") && !dialog.open) readAddress();
   }
-  select(0);
-  $(".previous").addEventListener("click", () => select(active - 1));
-  $(".next").addEventListener("click", () => select(active + 1));
-  $(".detail").addEventListener("click", () => showCase(active));
-  document.addEventListener("keydown", (e) => {
-    if (gallery.hidden || dialog.open || e.defaultPrevented || e.metaKey || e.altKey || e.ctrlKey) return;
-    if (!gallery.contains(e.target)) {
-      if (e.target !== document.body && e.target !== $("#work") && e.target !== document) return;
-      const box = gallery.getBoundingClientRect();
-      if (box.top > innerHeight * 0.52 || box.bottom < innerHeight * 0.48) return;
-    }
-    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-      e.preventDefault();
-      select(active + (e.key === "ArrowRight" ? 1 : -1));
-      if (e.target.closest?.(".stops")) $(".stops button[aria-current]").focus({ preventScroll: true });
-    }
-  });
-  stage.addEventListener("pointerdown", (e) => {
-    if (e.isPrimary && e.button === 0) {
-      suppressClick = false;
-      drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
-      const slide = e.target.closest("button");
-      if (slide) slide.setPointerCapture(e.pointerId);
-    }
-  });
-  stage.addEventListener("pointerup", (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const dx = e.clientX - drag.x,
-      dy = e.clientY - drag.y;
-    drag = null;
-    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
-      suppressClick = true;
-      select(active + (dx > 0 ? -1 : 1));
-      setTimeout(() => (suppressClick = false), 250);
-    }
-  });
-  stage.addEventListener("pointercancel", () => (drag = null));
-  function switchView(view) {
-    if (view === "train" && !rail) view = "gallery";
-    gallery.hidden = view === "index";
-    index.hidden = view !== "index";
-    stage.hidden = view !== "gallery";
-    $(".train-view").hidden = view !== "train";
-    $("#work").dataset.layout = view;
-    $$("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
-    rail?.display(view === "train");
+  function showPost(p, update = true) {
+    selectedPost = p;
+    inDialog = -1;
+    if (update && location.protocol !== "file:")
+      history.pushState({ project: true, returnTo: location.hash }, "", "#project-" + p.id);
+    $(".share-case").textContent = "Copy link";
+    $("#case-number").textContent = "Project index";
+    const content = $("#case-body");
+    content.innerHTML =
+      '<h2 id="case-title"></h2><p class="case-deck"></p><div class="tags"></div><div class="case-actions"></div>';
+    $("#case-title").textContent = p.title;
+    $(".case-deck").textContent = p.summary || new URL(p.live || p.github).hostname;
+    p.tags
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .forEach((label) => {
+        const node = document.createElement("span");
+        node.textContent = label;
+        $(".tags").append(node);
+      });
+    if (p.live) $(".case-actions").append(external("Visit project", p.live));
+    if (p.github) $(".case-actions").append(external("GitHub", p.github));
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+    $(".close").focus({ preventScroll: true });
   }
-  $$("[data-view]").forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.view)));
-  $(".jump-index").addEventListener("click", () => switchView("index"));
-  $(".express-ticket").addEventListener("click", () => {
-    switchView("train");
-    select(0);
-    rail?.depart();
-  });
-  switchView(rail ? "train" : "gallery");
   $$(".case-link").forEach((link) =>
     link.addEventListener("click", (e) => {
       e.preventDefault();
@@ -254,6 +249,7 @@
     resetLink = setTimeout(() => (copyLink.textContent = "Copy link"), 2400);
   });
   function showCase(n, updateAddress = true) {
+    selectedPost = null;
     inDialog = wrap(n);
     copyLink.textContent = "Copy link";
     const p = projects[inDialog];
@@ -262,7 +258,7 @@
       if (dialog.open) history.replaceState(route, "", projectHash(inDialog));
       else history.pushState(route, "", projectHash(inDialog));
     }
-    $(".dialog-bar span").textContent = num(inDialog + 1) + " / " + num(length) + "  ·  " + p.kind;
+    $(".dialog-bar span").textContent = num(inDialog + 1) + " / " + num(projects.length) + "  ·  " + p.kind;
     $("#case-body").innerHTML = `
       <h2 id="case-title">${p.title}<span>.</span></h2>
       <p class="case-deck">${p.deck}</p>
@@ -277,31 +273,55 @@
     if (p.demo) buildDemo(p.demo);
     $(".case-next").addEventListener("click", () => showCase(inDialog + 1));
     if (!dialog.open) dialog.showModal();
-    rail?.suspend(true);
+
     dialog.scrollTop = 0;
     $(".close").focus({ preventScroll: true });
   }
   $(".close").addEventListener("click", () => dialog.close());
   // An application can link straight to a project. Back restores the reader's place.
   dialog.addEventListener("close", () => {
-    rail?.suspend(false);
-    if (projectAtHash() < 0 || dialog.open) return;
+    if (dialog.open || (!selectedPost && projectAtHash() < 0)) return;
     if (history.state?.project) history.back();
     else if (location.protocol === "file:") location.hash = "work";
     else history.replaceState(null, "", "#work");
   });
   function readAddress() {
+    const post = posts.find((p) => location.hash === "#project-" + p.id);
+    if (post) {
+      $("#archive").scrollIntoView({ behavior: "instant" });
+      showPost(post, false);
+      return;
+    }
     const i = projectAtHash();
     if (i < 0) {
       if (dialog.open) dialog.close();
       return;
     }
-    select(i);
+
     if (!history.state?.project) $("#work").scrollIntoView({ behavior: "instant" });
     showCase(i, false);
   }
   window.addEventListener("hashchange", readAddress);
-  readAddress();
+  loadPosts(ProjectFeed.cached());
+  if (!location.hash.startsWith("#project-log-")) readAddress();
+  let checked = 0;
+  async function refresh() {
+    if (location.protocol === "file:" || document.hidden || Date.now() - checked < 60000) return;
+    checked = Date.now();
+    try {
+      const items = await ProjectFeed.list();
+      if (JSON.stringify(posts) !== JSON.stringify(items)) loadPosts(items);
+    } catch {
+      /* Offline visitors retain the last verified entries and the seven built-in projects. */
+    }
+  }
+  refresh();
+  window.addEventListener("pageshow", refresh);
+  document.addEventListener("visibilitychange", refresh);
+  window.addEventListener("storage", (e) => {
+    if (e.key === ProjectFeed.key) loadPosts(ProjectFeed.cached());
+  });
+  setInterval(refresh, 125000);
   dialog.addEventListener("click", (e) => {
     if (e.target !== dialog) return;
     const b = dialog.getBoundingClientRect();

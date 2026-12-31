@@ -1,6 +1,6 @@
 "use strict";
 
-// Project copy, evidence and illustrations are shared by both layouts and the detail view.
+// The curated case studies are separate from projects published in Studio.
 const projects = [
   {
     id: "smriva",
@@ -110,7 +110,7 @@ const projects = [
     kind: "Embedded systems · Controller prototype",
     deck: "A microcontroller serves its own control panel over Wi-Fi. Each direction maps to a pair of motor outputs.",
     stack: ["ESP32", "C++", "PWM", "JavaScript"],
-    alt: "Circuit board illustration with an ESP32 chip and traces",
+    alt: "Concept render of an ESP32 development board",
     heading: "Turning one command into two speeds",
     notes: [
       "The web interface repeats the selected command while a direction is held. The controller translates it into separate left and right outputs, using opposite directions to pivot and half speed on the inside wheel for a gentle turn.",
@@ -155,21 +155,8 @@ function artwork(project) {
     inside = `<svg class="art-graphic" viewBox="0 0 410 350" fill="none" stroke-width="1.6">${curves}</svg>
       <span class="art-title"><small>Voice interface</small>JARVIS</span>`;
   } else {
-    const traces = Array.from(
-      { length: 10 },
-      (
-        _,
-        i,
-      ) => `<path d="M${147 + i * 13} 118v-26l${(i - 4.5) * 11} -36V0" stroke="#28769a" stroke-width="2" fill="none"/>
-      <rect x="${143 + i * 13}" y="98" width="7" height="22" rx="2" fill="#34505b"/>`,
-    ).join("");
-    inside = `<svg class="art-graphic" viewBox="0 0 410 350"><g transform="translate(35 0) rotate(25 205 175)">
-      ${[0, 90, 180, 270].map((angle) => '<g transform="rotate(' + angle + ' 205 175)">' + traces + "</g>").join("")}
-      <rect x="132" y="102" width="146" height="146" rx="8" fill="#152d42"/>
-      <rect x="144" y="114" width="122" height="122" rx="4" fill="#285074"/>
-      <circle cx="158" cy="129" r="4" fill="#93eaff"/>
-      <text x="205" y="182" fill="#d3f9ff" text-anchor="middle" font-family="Mono,monospace" font-size="23">ESP32</text>
-      </g></svg><span class="art-title"><small>Wi-Fi controller</small>ESP32<br>Robot</span>`;
+    inside = photo("controller", "hero-image");
   }
+  if (project.id === "lunargrid") inside += '<span class="target"></span>';
   return `<span class="art" aria-hidden="true">${inside}</span>`;
 }

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f8f7f3" />
+    <title>Project studio — Pranit Kumar</title>
+    <link rel="icon" href="assets/pk.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="studio.css" />
+    <script src="feed.js" defer></script>
+    <script src="studio.js" defer></script>
+  </head>
+  <body>
+    <header class="studio-top inner">
+      <a href="./" class="brand" aria-label="Portfolio home"
+        ><img src="assets/pk.svg" width="48" height="32" alt="" /><i></i
+      ></a>
+      <a href="./#archive">← Back to project index</a>
+    </header>
+    <main class="inner studio">
+      <section aria-labelledby="studio-title">
+        <p class="tagline">Pranit Kumar &nbsp; / &nbsp; Publisher</p>
+        <h1 id="studio-title">Project <em>studio</em><i></i></h1>
+        <p class="lede">Paste a public project link. A GitHub repository can fill in the details for you.</p>
+        <form id="publisher">
+          <label for="source">Project or GitHub link</label>
+          <input
+            id="source"
+            autocomplete="off"
+            inputmode="url"
+            placeholder="https://github.com/09Pranit/…"
+            maxlength="400"
+            required
+          />
+          <div class="message" id="lookup" role="status"></div>
+          <label for="title">Project name</label>
+          <input id="title" type="text" required maxlength="65" placeholder="Name your project" />
+          <label for="website" id="additional">GitHub repository <small>optional</small></label>
+          <input
+            id="website"
+            type="text"
+            inputmode="url"
+            maxlength="400"
+            placeholder="https://github.com/…"
+          />
+          <label for="summary">Short description <small>optional</small></label>
+          <textarea
+            rows="3"
+            id="summary"
+            maxlength="220"
+            placeholder="What did you make, and who is it for?"
+          ></textarea>
+          <label for="tags">Technologies <small>optional</small></label>
+          <input id="tags" type="text" maxlength="115" placeholder="Python, OpenCV, FastAPI" />
+          <div class="form-actions">
+            <button type="submit" class="pill">Continue to GitHub ↗</button
+            ><button class="clear" type="reset">Clear form</button>
+          </div>
+          <p id="result" role="status"></p>
+          <a href="./#archive" id="success" hidden>See the published project ↗</a>
+        </form>
+      </section>
+      <aside>
+        <div class="sample">
+          <small class="tagline">Entry preview</small>
+          <div class="field-icon" aria-hidden="true"></div>
+          <h2 id="preview-title">Project name</h2>
+          <p id="preview-info">Your description will appear here.</p>
+          <div id="preview-tags" class="tags"></div>
+          <div id="preview-links"></div>
+        </div>
+        <h3>How to publish</h3>
+        <p>
+          Continue as <strong>@09Pranit</strong> and select <strong>Create</strong> on the prefilled GitHub
+          issue. The index picks it up automatically. Only public details belong here.
+        </p>
+        <p>
+          Edit the issue to update the project. Close it to remove it. Posts from other accounts never appear
+          here.
+        </p>
+      </aside>
+    </main>
+    <section class="inner manage">
+      <div class="section-top">
+        <h2>Published <em>entries</em><span>.</span></h2>
+        <button id="reload" type="button" class="under">Refresh ↻</button>
+      </div>
+      <p class="message" id="list-status" role="status">Looking for entries…</p>
+      <div id="entries"></div>
+    </section>
+  </body>
+</html>
